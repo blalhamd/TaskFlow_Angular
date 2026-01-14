@@ -1,0 +1,48 @@
+<div class="dashboard-container">
+  <h2 class="dashboard-title">🗂️ My Assignments</h2>
+
+  <div *ngIf="isLoading" class="loading">Loading tasks...</div>
+  <div *ngIf="errorMsg" class="error-msg">{{ errorMsg }}</div>
+
+  <div *ngIf="!isLoading && tasks.length; else noTasks">
+    <div class="tasks-grid">
+      <div class="task-card" *ngFor="let task of tasks; trackBy: trackByTaskId">
+        <div class="task-header">
+          <h5 class="task-content">{{ task.content }}</h5>
+          <span class="task-status" [ngClass]="task.progress.toLowerCase()">
+            {{ task.progress }}
+          </span>
+        </div>
+
+        <div class="task-body">
+          <p><strong>Start:</strong> {{ task.startAt | date:'short' }}</p>
+          <p><strong>End:</strong> {{ task.endAt | date:'short' }}</p>
+          <p><strong>Duration:</strong> {{ task.duration }}</p>
+        </div>
+
+        <button class="btn btn-outline-primary mb-2" (click)="goToDetails(task.id); $event.stopPropagation()">
+          View Details
+        </button>
+        <select class="form-select status-select w-100" [value]="task.progress"
+          (change)="changeTaskStatus($event,task.id)">
+          <option selected>{{task.progress}}</option>
+          <option *ngFor="let p of progress" [value]="p">{{ p }}</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="pagination-controls">
+      <button class="btn-page" [disabled]="!hasPrevious" (click)="previousPage()">
+        ◀ Previous
+      </button>
+      <span>Page {{ pageNumber }} / {{ totalPages }}</span>
+      <button class="btn-page" [disabled]="!hasForward" (click)="nextPage()">
+        Next ▶
+      </button>
+    </div>
+  </div>
+
+  <ng-template #noTasks>
+    <p class="no-tasks">No tasks found.</p>
+  </ng-template>
+</div>

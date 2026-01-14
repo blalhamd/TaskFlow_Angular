@@ -1,0 +1,70 @@
+<!-- developers.component.html -->
+<div class="row py-4" *ngIf="developers.length>0; else alt">
+  <div class="d-flex justify-content-between align-items-center mb-3"> <!--(input)="onSearchChange(searchValue)"-->
+    <input type="text" [(ngModel)]="searchValue" placeholder="Search developers..." class="form-control w-50" />
+    <div>
+      <button class="fw-normal btn btn-primary me-3" routerLink="/create">Create new
+        developer</button>
+      <button class="btn btn-outline-primary me-2" (click)="previousPage()" [disabled]="!hasPrevious">
+        ⬅ Previous
+      </button>
+      <button class="btn btn-outline-primary" (click)="nextPage()" [disabled]="!hasForward">
+        Next ➡
+      </button>
+    </div>
+  </div>
+
+  <div *ngIf="isLoading" class="text-center py-5">
+    <div class="spinner-border text-primary"></div>
+  </div>
+
+  <div *ngIf="errorMsg" class="alert alert-danger text-center">{{ errorMsg }}</div>
+</div>
+
+
+<div class="row g-4">
+  <div class="col-lg-4 col-md-6 col-12"
+    *ngFor="let developer of developers | developerSearch: searchValue; trackBy: trackDeveloper">
+    <div class="card dev-card shadow-sm">
+      <div class="card-img-wrapper">
+        <img [src]="developer.imagePath || 'assets/images/default-dev.png'" alt="Developer"
+          class="card-img-top rounded-top" />
+      </div>
+
+      <div class="card-body text-center">
+        <h5 class="fw-bold mb-1">{{ developer.fullName }}</h5>
+        <p class="text-muted mb-1">{{ developer.jobTitle }} ({{ developer.jobLevel }})</p>
+        <p class="small text-secondary mb-3">
+          Experience: {{ developer.yearOfExperience }} years
+        </p>
+
+        <div class="btn-group d-flex justify-content-center gap-2">
+          <button class="btn btn-outline-primary flex-fill" [routerLink]="['/developers', developer.id]"
+            *ngIf="isAdmin() || isDeveloper()">
+            <i class="bi bi-person-lines-fill me-1"></i> Profile
+          </button>
+          <button class="btn btn-outline-success flex-fill" [routerLink]="['/edit', developer.id]" *ngIf="isAdmin()">
+            <i class="bi bi-pencil-square me-1"></i> Edit
+          </button>
+          <button class="btn btn-outline-danger flex-fill" (click)="OnDelete(developer.id)" *ngIf="isAdmin()">
+            <i class="bi bi-trash3 me-1"></i> Delete
+          </button>
+          <button class="btn btn-outline-primary flex-fill" [routerLink]="['/assign',developer.id]" *ngIf="isAdmin()">
+            <i class="bi bi-trash3 me-1"></i> Assign Task
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<ng-template #alt>
+  <div class="container-fluid d-flex align-items-center justify-content-center vh-100 bg-light">
+    <div class="text-center p-5 shadow-lg bg-white rounded-3">
+      <h2 class="display-6 fw-normal text-secondary mb-4">Developers Not Found</h2>
+      <button class="display-6 fw-normal btn btn-primary mb-4" routerLink="/create" *ngIf="isAdmin()">Create new
+        developer</button>
+    </div>
+  </div>
+</ng-template>

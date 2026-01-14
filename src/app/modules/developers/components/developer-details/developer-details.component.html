@@ -1,0 +1,110 @@
+<div class="developer-container">
+  <ng-container *ngIf="isLoading; else developerContent">
+    <div class="loading-skeleton">
+      <div class="skeleton avatar"></div>
+      <div class="skeleton text"></div>
+      <div class="skeleton text"></div>
+      <div class="skeleton long-text"></div>
+    </div>
+  </ng-container>
+
+  <ng-template #developerContent>
+    <ng-container *ngIf="developer; else errorBlock">
+      <div class="profile-card">
+        <!-- Header -->
+        <div class="profile-header">
+          <img [src]="developer.imagePath || 'assets/default-avatar.png'" alt="{{ developer.fullName }}"
+            class="profile-img" />
+          <div class="profile-info">
+            <h2>{{ developer.fullName }}</h2>
+            <p class="job-title">
+              {{ developer.jobTitle }} ({{ developer.jobLevel }})
+            </p>
+            <p class="exp">
+              Experience: {{ developer.yearOfExperience }} years
+            </p>
+            <p class="age">Age: {{ developer.age }}</p>
+          </div>
+        </div>
+
+        <!-- Tasks -->
+        <div class="tasks-section mt-4">
+          <h3>Assigned Tasks</h3>
+
+          <ng-container *ngIf="developer.assignedTasks?.length; else noTasks">
+            <div *ngFor="let task of developer.assignedTasks; trackBy: trackByTaskId" class="task">
+              <div class="task-header">
+                <div>
+                  <p class="task-content">{{ task.content }}</p>
+                  <a [href]="task.document" class="task-doc" target="_blank" *ngIf="task.document">
+                    <i class="bi bi-paperclip"></i> View document
+                  </a>
+                </div>
+                <span class="task-status" [ngClass]="{
+                  notstarted: task.progress === 'NotStarted',
+                  started: task.progress === 'Started',
+                  inprogress: task.progress === 'InProgress',
+                  completed: task.progress === 'Completed',
+                  blocked: task.progress === 'Blocked'
+                }">
+                  {{ task.progress }}
+                </span>
+              </div>
+              <div class="task-meta mt-1 text-muted">
+                <small>Start: {{ task.startAt | date: 'short' }}</small> |
+                <small>End: {{ task.endAt | date: 'short' }}</small> |
+                <small>Duration: {{ task.duration }}</small>
+              </div>
+
+              <!-- form add comment -->
+              <form [formGroup]="form" (ngSubmit)="onSubmit(task.id)">
+                <div class="comment-input-group">
+                  <input type="text" formControlName="content" class="form-control" placeholder="Add a comment..." />
+                  <button type="submit" class="btn btn-primary">Submit</button>
+                </div>
+                <div class="comment-actions d-flex justify-content-between">
+                  <a role="button" (click)="getComments(task.id)" class="see-comments">
+                    See previous comments
+                  </a>
+                  <a role="button" class="see-comments" (click)="onAppear()" *ngIf="comments?.length">
+                    hide previous comments
+                  </a>
+                </div>
+              </form>
+
+              <!-- previous comments list -->
+              <ng-container *ngIf="appear">
+                <div class="comments-section" *ngIf="comments?.length && developer">
+                  <div class="comment-card" *ngFor="let c of comments; trackBy: trackByComment">
+                    <div class="comment-header">
+                      <strong>{{ c.fullName }}</strong>
+                      <small>{{ c.createdAt | date: 'short' }}</small>
+                    </div>
+                    <p class="comment-content">{{ c.content }}</p>
+                  </div>
+                </div>
+              </ng-container>
+
+
+            </div>
+          </ng-container>
+
+          <ng-template #noTasks>
+            <p class="no-tasks text-secondary">No tasks assigned yet.</p>
+          </ng-template>
+        </div>
+      </div>
+    </ng-container>
+
+    <!-- Error Block -->
+    <ng-template #errorBlock>
+      <div class="error-box">
+        <i class="bi bi-exclamation-triangle-fill"></i>
+        <p>{{ errorMessage }}</p>
+        <button class="btn btn-outline-primary" (click)="loadDeveloper()">
+          Try Again
+        </button>
+      </div>
+    </ng-template>
+  </ng-template>
+</div>

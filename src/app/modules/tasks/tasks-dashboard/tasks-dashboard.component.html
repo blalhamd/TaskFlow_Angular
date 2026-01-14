@@ -1,0 +1,76 @@
+<div class="dashboard-container">
+  <h2 class="dashboard-title">🗂️ Admin Task Dashboard</h2>
+
+  <!-- Filter/Search Form -->
+  <form [formGroup]="form" (ngSubmit)="onSubmit()" class="filter-form">
+    <div class="d-flex align-items-center gap-2 my-3">
+      <select class="form-select" formControlName="progress">
+        <option value="">-- Filter by Progress --</option>
+        <option *ngFor="let item of progress" [value]="item">{{ item }}</option>
+      </select>
+      <button type="submit" class="btn btn-primary">Search</button>
+    </div>
+  </form>
+
+  <!-- Loading & Error -->
+  <div *ngIf="isLoading" class="loading">Loading tasks...</div>
+  <div *ngIf="errorMsg" class="error-msg">{{ errorMsg }}</div>
+
+  <!-- Task Cards -->
+  <ng-container *ngIf="!isLoading && tasks.length; else noTasks">
+    <div class="tasks-grid">
+      <div class="task-card shadow-sm" *ngFor="let task of tasks; trackBy: trackByTaskId">
+        <div class="task-header">
+          <div>
+            <p class="task-content">{{ task.content }}</p>
+            <a [href]="task.document" class="task-doc" target="_blank" *ngIf="task.document">
+              <i class="bi bi-paperclip"></i> View document
+            </a>
+          </div>
+          <span class="task-status" [ngClass]="{
+            notstarted: task.progress === 'NotStarted',
+            started: task.progress === 'Started',
+            inprogress: task.progress === 'InProgress',
+            completed: task.progress === 'Completed',
+            blocked: task.progress === 'Blocked'
+          }">
+            {{ task.progress }}
+          </span>
+        </div>
+        <div class="task-body small">
+          <p><strong>Start:</strong> {{ task.startAt | date: 'short' }}</p>
+          <p><strong>End:</strong> {{ task.endAt | date: 'short' }}</p>
+          <p><strong>Duration:</strong> {{ task.duration }}</p>
+        </div>
+
+        <div class="task-actions mt-2">
+          <button class="btn btn-outline-success btn-sm" (click)="goToDetails(task.id)">
+            Details
+          </button>
+          <button class="btn btn-outline-primary btn-sm" (click)="goToUpdate(task.id)">
+            Update
+          </button>
+          <button class="btn btn-outline-danger btn-sm" (click)="onDelete(task.id)">
+            Delete
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pagination -->
+    <div class="pagination-controls my-3 d-flex justify-content-center align-items-center gap-3">
+      <button class="btn btn-secondary" [disabled]="!hasPrevious" (click)="previousPage()">
+        ◀ Previous
+      </button>
+      <span>Page {{ pageNumber }} / {{ totalPages }}</span>
+      <button class="btn btn-secondary" [disabled]="!hasForward" (click)="nextPage()">
+        Next ▶
+      </button>
+    </div>
+  </ng-container>
+
+  <!-- No Tasks Template -->
+  <ng-template #noTasks>
+    <p class="no-tasks text-muted">No tasks found.</p>
+  </ng-template>
+</div>

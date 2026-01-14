@@ -1,0 +1,69 @@
+<div class="container">
+  <div class="form-card">
+    <h2>Update Developer</h2>
+
+    <form [formGroup]="form" (ngSubmit)="onSubmit()">
+      <!-- Full Name -->
+      <div class="form-group">
+        <label>Full Name</label>
+        <input type="text" formControlName="fullName" [class.invalid]="fullName?.touched && fullName?.invalid" />
+        <small *ngIf="fullName?.touched && fullName?.invalid">Full Name is required.</small>
+      </div>
+
+      <!-- Age -->
+      <div class="form-group">
+        <label>Age</label>
+        <input type="number" formControlName="age" [class.invalid]="age?.touched && age?.invalid" />
+        <small *ngIf="age?.touched && age?.invalid">Age must be 18 or above.</small>
+      </div>
+
+      <!-- Job Title -->
+      <div class="form-group">
+        <label>Job Title</label>
+        <input type="text" formControlName="jobTitle" [class.invalid]="jobTitle?.touched && jobTitle?.invalid" />
+        <small *ngIf="jobTitle?.touched && jobTitle?.invalid">Job Title is required.</small>
+      </div>
+
+      <!-- Years of Experience -->
+      <div class="form-group">
+        <label>Years of Experience</label>
+        <input type="number" formControlName="yearOfExperience"
+          [class.invalid]="yearOfExperience?.touched && yearOfExperience?.invalid" />
+        <small *ngIf="yearOfExperience?.touched && yearOfExperience?.invalid">This field is required.</small>
+      </div>
+
+      <!-- Job Level -->
+      <div class="form-group">
+        <label>Job Level</label>
+        <select formControlName="jobLevel" [class.invalid]="jobLevel?.touched && jobLevel?.invalid">
+          <option value="">Select Level</option>
+          <option *ngFor="let level of levels" [value]="level">{{ level }}</option>
+        </select>
+        <small *ngIf="jobLevel?.touched && jobLevel?.invalid">Job Level is required.</small>
+      </div>
+
+      <!-- Image Upload -->
+      <div class="form-group">
+        <label>Profile Image</label>
+        <input type="file" (change)="onFileSelected($event)" />
+        <div class="image-preview" *ngIf="imagePreview">
+          <img [src]="imagePreview" alt="Preview" />
+        </div>
+      </div>
+
+      <!-- Buttons -->
+      <div class="button-group">
+        <button type="button" class="reset-btn px-4" (click)="reset()">Reset</button>
+        <button type="submit" class="btn btn-primary px-4" [disabled]="isLoading">
+          <span *ngIf="!isLoading">Update</span>
+          <span *ngIf="isLoading" class="spinner-border spinner-border-sm"></span>
+        </button>
+
+      </div>
+    </form>
+
+    <!-- Messages -->
+    <div *ngIf="message.success" class="alert success">{{ message.success }}</div>
+    <div *ngIf="message.error" class="alert error">{{ message.error }}</div>
+  </div>
+</div>

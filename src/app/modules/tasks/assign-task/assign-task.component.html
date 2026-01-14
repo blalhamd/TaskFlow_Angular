@@ -1,0 +1,48 @@
+<div class="assign-task-container card shadow-lg p-4 mx-auto mt-4">
+  <h3 class="text-center fw-bold mb-4 text-primary">Assign New Task</h3>
+
+  <form [formGroup]="form" (ngSubmit)="onSubmit()" class="row g-3">
+    <div class="col-md-6">
+      <label for="startAt" class="form-label fw-semibold">Start Date</label>
+      <input type="datetime-local" id="startAt" formControlName="startAt" class="form-control" />
+      <div *ngIf="startAt?.touched && startAt?.invalid" class="text-danger small">
+        *Start date is required
+      </div>
+    </div>
+
+    <div class="col-md-6">
+      <label for="endAt" class="form-label fw-semibold">End Date</label>
+      <input type="datetime-local" id="endAt" formControlName="endAt" class="form-control" />
+      <div *ngIf="endAt?.touched && endAt?.invalid" class="text-danger small">
+        *End date is required
+      </div>
+    </div>
+
+    <div class="col-12">
+      <label for="content" class="form-label fw-semibold">Task Description</label>
+      <textarea id="content" formControlName="content" class="form-control" rows="3"
+        placeholder="Describe the task..."></textarea>
+    </div>
+
+    <div class="col-12">
+      <label for="document" class="form-label fw-semibold">Task Document</label>
+      <input type="file" id="document" (change)="onFileSelected($event)" accept=".jpg,.jpeg,.png,.pdf,.docx"
+        class="form-control" />
+      <div *ngIf="documentName" class="text-muted small mt-1">
+        Selected file: {{ documentName }}
+      </div>
+    </div>
+
+    <div class="col-12 text-center mt-3">
+      <button type="submit" class="btn btn-primary px-4" [disabled]="form.invalid || isLoading">
+        <span *ngIf="!isLoading">Assign Task</span>
+        <span *ngIf="isLoading" class="spinner-border spinner-border-sm"></span>
+      </button>
+    </div>
+
+    <div class="col-12 text-center mt-3">
+      <p class="text-success" *ngIf="successMsg">{{ successMsg }}</p>
+      <p class="text-danger" *ngIf="errorMsg">{{ errorMsg }}</p>
+    </div>
+  </form>
+</div>

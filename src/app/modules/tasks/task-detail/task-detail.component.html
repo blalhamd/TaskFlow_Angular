@@ -1,0 +1,42 @@
+<div class="task-detail-container" *ngIf="!isLoading && task; else loadingOrError">
+  <div class="task-card">
+    <div class="task-header">
+      <div>
+        <h2 class="task-content">{{ task.content }}</h2>
+        <a [href]="task.document" class="task-doc" target="_blank" *ngIf="task.document">
+          <i class="bi bi-paperclip"></i> View document
+        </a>
+      </div>
+      <span class="task-status" [ngClass]="{
+        notstarted: task.progress === 'NotStarted',
+        started: task.progress === 'Started',
+        inprogress: task.progress === 'InProgress',
+        completed: task.progress === 'Completed',
+        blocked: task.progress === 'Blocked'
+      }">
+        {{ task.progress }}
+      </span>
+    </div>
+    <div class="task-body">
+      <p><strong>Start Date:</strong> {{ task.startAt | date: 'medium' }}</p>
+      <p><strong>End Date:</strong> {{ task.endAt | date: 'medium' }}</p>
+      <p><strong>Duration:</strong> {{ task.duration }}</p>
+      <p><strong>Finished:</strong> {{ task.isFinished ? 'Yes' : 'No' }}</p>
+      <!-- <p><strong>Assigned Developer ID:</strong> {{ task.assignedToDeveloperId }}</p> -->
+    </div>
+
+    <div class="task-footer">
+      <button class="btn btn-primary" routerLink="/assignments" *ngIf="isDeveloper()">Back to Tasks</button>
+    </div>
+    <div class="task-footer">
+      <button class="btn btn-primary" routerLink="/tasks" *ngIf="isAdmin()">Back to Tasks Dachboard</button>
+    </div>
+  </div>
+</div>
+
+<ng-template #loadingOrError>
+  <div class="feedback-container">
+    <div *ngIf="isLoading" class="spinner"></div>
+    <p *ngIf="errorMsg" class="error-msg">{{ errorMsg }}</p>
+  </div>
+</ng-template>
